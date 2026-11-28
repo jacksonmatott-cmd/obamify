@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#151718">
+  <meta name="description" content="A considered space for your images. Adjust, frame, transform and export, right in your browser.">
+  <title>Forma — Image editor</title>
+  <link rel="icon" type="image/svg+xml" href="assets/forma.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="assets/editor-data.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></symbol>
+      <symbol id="i-adjust" viewBox="0 0 24 24"><path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+      <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3ZM20 2v4m-2-2h4"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h10a7 7 0 0 1 0 14" transform="translate(0 -2)"/></symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 4 5 5-5 5m5-5H11a7 7 0 0 0 0 14" transform="translate(0 -2)"/></symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+      <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18M8 5 3 18h5V5Zm8 0 5 13h-5V5Z"/></symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><rect x="7" y="7" width="10" height="10" rx="1"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 3m0 3h.01"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="app-header">
+    <a href="./index.html" class="brand" aria-label="Forma home"><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span>forma<span class="brand-dot">.</span></span></a>
+    <span class="header-divider"></span><span class="app-type">Image studio</span>
+    <div class="document-title"><span class="document-dot"></span><span id="document-name">Untitled image</span></div>
+    <div class="header-actions">
+      <button id="help-button" class="icon-button help-button" title="Help & shortcuts" aria-label="Help and keyboard shortcuts"><svg><use href="#i-help"/></svg></button>
+      <button class="button secondary" id="open-button"><svg><use href="#i-upload"/></svg><span>Open image</span></button>
+      <button class="button primary" id="export-button" disabled><svg><use href="#i-download"/></svg><span>Export</span></button>
+    </div>
+  </header>
+
+  <main class="editor-layout">
+    <nav class="tool-rail" aria-label="Editor tools">
+      <div class="rail-tools">
+        <button class="rail-tool active" data-panel="adjust" title="Adjust image" aria-pressed="true"><svg><use href="#i-adjust"/></svg><span>Adjust</span></button>
+        <button class="rail-tool" data-panel="crop" title="Crop and frame" aria-pressed="false"><svg><use href="#i-crop"/></svg><span>Crop</span></button>
+        <button class="rail-tool" data-panel="transform" title="Transform settings" aria-pressed="false"><svg><use href="#i-spark"/></svg><span>Effects</span></button>
+      </div>
+      <span class="rail-version">F / 01</span>
+    </nav>
+
+    <section class="workspace" aria-label="Image workspace">
+      <div class="workspace-toolbar">
+        <div class="history-tools">
+          <button id="undo-button" class="icon-button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg><use href="#i-undo"/></svg></button>
+          <button id="redo-button" class="icon-button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg><use href="#i-redo"/></svg></button>
+          <span class="toolbar-divider"></span>
+          <button id="rotate-button" class="icon-button image-control" title="Rotate right" aria-label="Rotate right" disabled><svg><use href="#i-rotate"/></svg></button>
+          <button id="flip-button" class="icon-button image-control" title="Flip horizontally" aria-label="Flip horizontally" disabled><svg><use href="#i-flip"/></svg></button>
+        </div>
+        <div class="view-switch" role="group" aria-label="Preview version"><button id="original-view" disabled aria-pressed="false">Original</button><button id="edited-view" class="selected" disabled aria-pressed="true">Edited</button></div>
+        <button id="reset-button" class="text-button" disabled>Reset all</button>
+      </div>
+
+      <div class="canvas-viewport" id="drop-zone">
+        <div class="canvas-grid"></div>
+        <div id="empty-state" class="empty-state">
+          <div class="empty-art"><div class="art-card back"></div><div class="art-card front"><svg><use href="#i-image"/></svg></div><span class="art-spark">+</span></div>
+          <span class="eyebrow">YOUR NEXT GREAT IMAGE STARTS HERE</span>
+          <h1>A fresh perspective.</h1>
+          <p>Drop an image into your workspace.<br>A few thoughtful edits can change everything.</p>
+          <button class="button primary large" id="choose-button"><svg><use href="#i-upload"/></svg>Choose an image</button>
+          <span class="supported-formats">JPG, PNG, WebP, GIF & AVIF · Up to 25 MB</span>
+          <div class="sample-divider"><span></span>or explore with a sample<span></span></div>
+          <button id="sample-button" class="sample-button"><img src="assets/sample.png" width="36" height="36" alt="Sample cat portrait"><span>A familiar face<span class="sample-caption">Try the editor</span></span><span class="sample-arrow">↗</span></button>
+        </div>
+        <div id="image-stage" class="image-stage" hidden><canvas id="preview" aria-label="Image preview"></canvas><span id="preview-badge" class="preview-badge">Edited</span></div>
+        <div id="drag-overlay" class="drag-overlay" hidden><svg><use href="#i-upload"/></svg><strong>Drop to open image</strong></div>
+        <div id="busy-overlay" class="busy-overlay" hidden>
+          <div class="busy-card" role="status" aria-live="polite"><span class="spinner"></span><h2>Transforming your image</h2><p id="progress-label">Preparing your workspace…</p><progress id="progress-bar" max="100" value="0"></progress><button id="cancel-button" class="button secondary">Cancel</button></div>
+        </div>
+      </div>
+
+      <div id="playback" class="playback" hidden><button id="replay-button" class="icon-button" title="Replay transformation" aria-label="Replay transformation"><svg><use href="#i-play"/></svg></button><span>Transform</span><input type="range" id="timeline" min="0" max="100" value="100" aria-label="Transformation preview"><output id="timeline-value" for="timeline">100%</output></div>
+      <footer class="workspace-footer"><span id="image-info">No image selected</span><span class="footer-hint" id="footer-hint">Made for a little experimentation.</span><label class="zoom-control"><svg><use href="#i-fit"/></svg><select id="zoom-select" aria-label="Preview zoom" disabled><option value="fit">Fit</option><option value="50">50%</option><option value="100">100%</option><option value="150">150%</option><option value="200">200%</option></select></label></footer>
+    </section>
+
+    <aside class="inspector" aria-label="Image settings">
+      <div class="inspector-header"><div><span class="eyebrow">THE FINISHING TOUCHES</span><h2 id="panel-title">Adjust image</h2></div><svg id="panel-icon"><use href="#i-adjust"/></svg></div>
+      <div class="inspector-scroll">
+        <fieldset id="editing-controls" disabled>
+          <section class="settings-panel" id="panel-adjust">
+            <div class="section-title"><svg><use href="#i-sun"/></svg><h3>Light & color</h3><button class="small-reset" id="reset-adjustments" type="button">Reset</button></div>
+            <div class="slider-control"><label for="brightness">Brightness <output id="brightness-value" for="brightness">0</output></label><input id="brightness" type="range" min="-60" max="60" value="0" data-setting="brightness"><div class="range-endpoints"><span>Less</span><span>More</span></div></div>
+            <div class="slider-control"><label for="contrast">Contrast <output id="contrast-value" for="contrast">0</output></label><input id="contrast" type="range" min="-60" max="60" value="0" data-setting="contrast"></div>
+            <div class="slider-control"><label for="saturation">Saturation <output id="saturation-value" for="saturation">0</output></label><input id="saturation" type="range" min="-100" max="100" value="0" data-setting="saturation"></div>
+            <div class="slider-control"><label for="warmth">Temperature <output id="warmth-value" for="warmth">0</output></label><input id="warmth" class="warmth-slider" type="range" min="-60" max="60" value="0" data-setting="warmth"><div class="range-endpoints"><span>Cool</span><span>Warm</span></div></div>
+            <div class="preset-section"><h3>Quick looks</h3><div class="look-buttons"><button class="look-button selected" data-look="natural" type="button"><span class="look-swatch natural"></span>Natural</button><button class="look-button" data-look="vivid" type="button"><span class="look-swatch vivid"></span>Vivid</button><button class="look-button" data-look="mono" type="button"><span class="look-swatch mono"></span>Mono</button></div></div>
+            <div class="tip-card"><span class="tip-dot"></span><p>Small changes, big difference.<br><span>Hold Space to compare with your original.</span></p></div>
+          </section>
+
+          <section class="settings-panel" id="panel-crop" hidden>
+            <div class="section-title"><svg><use href="#i-crop"/></svg><h3>Frame your image</h3></div>
+            <label class="toggle-row" for="square-crop"><span>Square crop<span class="control-description">A clean, balanced frame.</span></span><input id="square-crop" type="checkbox" data-setting="square"></label>
+            <div class="slider-control"><label for="cropZoom">Crop zoom <output id="cropZoom-value" for="cropZoom">1.00×</output></label><input id="cropZoom" type="range" min="100" max="300" value="100" data-setting="cropZoom"></div>
+            <div class="slider-control"><label for="cropX">Horizontal position <output id="cropX-value" for="cropX">0</output></label><input id="cropX" type="range" min="-100" max="100" value="0" data-setting="cropX"></div>
+            <div class="slider-control"><label for="cropY">Vertical position <output id="cropY-value" for="cropY">0</output></label><input id="cropY" type="range" min="-100" max="100" value="0" data-setting="cropY"></div>
+            <div class="orientation-buttons"><button type="button" id="crop-rotate" class="button secondary"><svg><use href="#i-rotate"/></svg>Rotate 90°</button><button type="button" id="crop-flip" class="button secondary"><svg><use href="#i-flip"/></svg>Flip</button></div>
+            <div class="tip-card"><span class="tip-dot"></span><p>Find your focal point.<br><span>Transform uses this square framing.</span></p></div>
+          </section>
+
+          <section class="settings-panel" id="panel-transform" hidden>
+            <div class="section-title"><svg><use href="#i-spark"/></svg><h3>A different perspective</h3></div><p class="panel-copy">Give your image a new arrangement. Start with an image, fine-tune the details, then select Transform.</p>
+            <label class="select-label" for="quality-select">Detail level</label><select id="quality-select" class="styled-select"><option value="64">Quick · 64 × 64</option><option value="128" selected>Standard · 128 × 128</option><option value="256">Fine · 256 × 256</option></select><p class="control-description">Higher detail takes longer to process.</p>
+            <div class="slider-control"><label for="proximity">Structure <output id="proximity-value" for="proximity">13</output></label><input id="proximity" type="range" min="0" max="30" value="13"><div class="range-endpoints"><span>Explore</span><span>Preserve</span></div></div>
+            <div class="tip-card"><span class="tip-dot"></span><p>Room for a surprise.<br><span>Replay the result or drag the timeline to explore it.</span></p></div>
+          </section>
+        </fieldset>
+      </div>
+      <div class="transform-area"><div class="transform-heading"><span class="status-light"></span><span id="transform-status">Your workspace is ready</span></div><button class="button transform-button" id="transform-button" disabled><svg><use href="#i-spark"/></svg>Transform<span class="shortcut">T</span></button><p>Processed on your device. Always yours.</p></div>
+    </aside>
+  </main>
+
+  <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="export-dialog"><form method="dialog"><div class="dialog-heading"><div><span class="eyebrow">READY WHEN YOU ARE</span><h2>Export your image</h2></div><button class="icon-button" aria-label="Close export dialog"><svg><use href="#i-close"/></svg></button></div><label class="select-label" for="export-name">File name</label><input id="export-name" class="text-input" type="text" maxlength="100" value="image"><div class="export-grid"><div><label class="select-label" for="export-format">Format</label><select id="export-format" class="styled-select"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select></div><div><label class="select-label" for="export-size">Size</label><select id="export-size" class="styled-select"><option value="native">Current size</option><option value="512">512 px wide</option><option value="1024">1024 px wide</option><option value="2048">2048 px wide</option></select></div></div><p id="export-description" class="control-description"></p><button type="button" id="download-button" class="button primary large full-width"><svg><use href="#i-download"/></svg>Download image</button></form></dialog>
+
+  <dialog id="help-dialog"><div class="dialog-heading"><div><span class="eyebrow">A LITTLE GUIDANCE</span><h2>Make yourself at home.</h2></div><button id="close-help" class="icon-button" aria-label="Close help"><svg><use href="#i-close"/></svg></button></div><p class="panel-copy">Open an image, adjust the light and color, then try Transform. Drag the timeline to explore the result and export when you're ready.</p><div class="shortcut-list"><span>Open image</span><kbd>Ctrl / ⌘ O</kbd><span>Transform</span><kbd>T</kbd><span>Compare original</span><kbd>Hold Space</kbd><span>Undo</span><kbd>Ctrl / ⌘ Z</kbd><span>Redo</span><kbd>Ctrl / ⌘ Shift Z</kbd><span>Export</span><kbd>Ctrl / ⌘ S</kbd></div><p class="help-note">Your images stay in your browser. Nothing is uploaded.<br>GIF imports use the first frame. Export saves the current timeline frame as a still image.</p><details class="credits"><summary>About & credits</summary><p>Forma is a custom image editor built on Spu7Nix's Obamify pixel assignment method, with its original target and importance map. Transform rearranges your source pixels toward that target. The browser adaptation uses a different seeded random generator and animation renderer. Original work © 2025 Spu7Nix, MIT licensed.</p></details></dialog>
+</body>
+</html>
