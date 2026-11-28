@@ -1,6 +1,6 @@
 # Transformation implementation
 
-The browser editor adapts `original-source/src/app/calculate/mod.rs::process_genetic`.
+The browser editor adapts `src/app/calculate/mod.rs::process_genetic` from the original Rust project.
 It does not replace the result with a target-image overlay or a face-swap API.
 
 The target image and importance map come from the uploaded project's
@@ -47,6 +47,6 @@ and higher Structure values can make the resulting face less obvious.
 - Processing uses a Blob Web Worker when allowed. A yielding fallback keeps
   the controls usable when a browser blocks workers for local files.
 
-All original Rust transformation and rendering files are preserved without
-modification in `original-source/` for reference and native builds. Only the
-large `example.gif` README demonstration is omitted from this copy.
+All original Rust transformation and rendering files are available in the
+separate downloadable Forma archive under `original-source/`. They are not
+needed in the Cloudflare deployment.

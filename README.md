@@ -10,21 +10,43 @@ Open a photo or use the sample. Adjust light and color, change the square framin
 
 The main interface uses neutral image-editor branding. It does not preview the target before you transform. Original credits remain available under Help → About & credits and in LICENSE.
 
-## Upload to GitHub
+## Deploy on Cloudflare
 
-1. Extract this ZIP on your computer.
-2. In a GitHub repository, select **Add file → Upload files**.
-3. Drag the **contents** of the extracted folder into GitHub, then commit. `index.html` must be at the repository root; uploading the ZIP itself does not create a website.
-4. To host it with GitHub Pages, open **Settings → Pages**, choose **Deploy from a branch**, select your branch and **/(root)**, then save. See [GitHub’s official instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+This repository supports Cloudflare Workers static assets. The transform runs in each visitor's browser; no database, AI API, or image-upload backend is needed.
 
-The same static files also work on Cloudflare Pages with no build command. This package does not publish anything automatically.
+Connect `jacksonmatott-cmd/obamify` in Cloudflare Workers & Pages and use:
+
+| Setting | Value |
+| --- | --- |
+| Worker name | `obamify` |
+| Production branch | `main` |
+| Root directory | Repository root |
+| Build command | `npm run build` |
+| Deploy command | `npm run deploy` |
+
+The build copies the editor and all bundled assets to `dist/`. `wrangler.jsonc` deploys that directory. The deploy script also builds so it works when the separate build command is empty. After connecting the repository, pushes to the production branch can trigger Cloudflare deployments. An existing Cloudflare project can keep its domain.
+
+For Cloudflare Pages instead, use build command `npm run build` and build output directory `dist`. For direct upload, build locally and upload the **contents of `dist/`**. Do not upload the original Rust project as the website.
+
+Local development and command-line deployment (Node.js 22+):
+
+```sh
+npm ci
+npm run dev
+# After signing in to your own Cloudflare account:
+npm run deploy
+```
+
+Cloudflare account authorization is required for a real deployment; these files do not embed credentials.
+
+Official references: [Workers static assets](https://developers.cloudflare.com/workers/static-assets/get-started/), [Workers Git builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/), [Pages static HTML](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/).
 
 ## Included
 
 - `index.html`, `styles.css`, `app.js`: the new editor.
 - `engine.js`: browser adaptation of the original genetic pixel assignment.
 - `assets/`: bundled sample, neutral icon, and original target/importance data. There are no remote fonts, CDN libraries, analytics, or image-upload requests.
-- `original-source/`: the uploaded Rust project, preserved separately (the large README demo GIF is omitted to keep GitHub uploads small). Its original Rust UI and build instructions are unchanged. The new browser editor does not need Rust.
+- The original Rust source remains in the separate downloadable Forma archive. This deployment repository runs the browser editor and does not need Rust.
 - `LICENSE`: Spu7Nix's original MIT license.
 - `ALGORITHM.md`: what is retained and how the browser adaptation differs.
 
@@ -52,4 +74,4 @@ Brightness, contrast, saturation, temperature, quick looks, crop position, crop 
 - Images and edits live in memory for this session. Export your work before reloading or closing the tab.
 - Use a current desktop Chrome, Edge, Firefox, or Safari. Browsers that block local background workers use a cooperative local fallback; Cancel remains available. The layout also adapts to narrow screens.
 
-Original project: Spu7Nix / Obamify. Copyright © 2025 Spu7Nix, MIT licensed. The original source and license are included.
+Original project: Spu7Nix / Obamify. Copyright © 2025 Spu7Nix, MIT licensed. The original license is included; original Rust sources are in the separate downloadable archive.
